@@ -33,6 +33,18 @@ export async function fetchGreenApiChats() {
   return [];
 }
 
+/** @returns {Promise<{ id: string, name?: string }[]>} */
+export async function fetchGreenApiContacts() {
+  const { instanceId, token, apiUrl } = greenApiBase();
+  const res = await fetch(`${apiUrl}/waInstance${instanceId}/getContacts/${token}`);
+  const body = await res.text();
+  if (!res.ok) {
+    throw new Error(`getContacts HTTP ${res.status}: ${body.slice(0, 300)}`);
+  }
+  const parsed = JSON.parse(body);
+  return Array.isArray(parsed) ? parsed : [];
+}
+
 function normalizeName(s) {
   return s.toLowerCase().replace(/\s+/g, ' ').trim();
 }
@@ -55,15 +67,28 @@ export async function resolveGreenApiChatId() {
     throw new Error('Set WHATSAPP_CHAT_ID or WHATSAPP_GROUP_NAME (e.g. EtherTech)');
   }
 
-  const chats = await fetchGreenApiChats();
-  const match = findChatByName(chats, groupName);
+  let chats = await fetchGreenApiChats();
+  let match = findChatByName(chats, groupName);
+
+  if (!match?.id) {
+    // getChats only returns chats with recent activity; contacts include all groups.
+    try {
+      const contacts = await fetchGreenApiContacts();
+      chats = [...chats, ...contacts];
+      match = findChatByName(chats, groupName);
+    } catch {
+      // ignore, report below
+    }
+  }
+
   if (!match?.id) {
     const names = chats
       .filter((c) => c.id?.endsWith('@g.us'))
       .map((c) => c.name || c.id)
       .slice(0, 20);
     throw new Error(
-      `Group "${groupName}" not found. Groups seen: ${names.join(', ') || '(none)'}`
+      `Group "${groupName}" not found. Groups seen: ${names.join(', ') || '(none)'}. ` +
+        'Set WHATSAPP_CHAT_ID (e.g. 1203630xxxxxxxxx@g.us) to skip lookup, and check the Green API instance is authorized.'
     );
   }
 
