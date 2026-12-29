@@ -42,7 +42,7 @@ export default function Home({ lastStatus }) {
     <>
       <Head>
         <title>Site Monitor · Ether Tech</title>
-        <meta name="description" content="Scheduled uptime checks with WhatsApp alerts" />
+        <meta name="description" content="Scheduled uptime checks" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <div className={styles.page}>
@@ -77,7 +77,7 @@ export default function Home({ lastStatus }) {
                   Site <span className={styles.heroTitleAccent}>Monitor</span>
                 </h1>
                 <p className={styles.heroDesc}>
-                  Checked every 8 hours. WhatsApp alerts to EtherTech group.
+                  Checked every 8 hours.
                 </p>
               </div>
             </div>
@@ -111,10 +111,6 @@ export default function Home({ lastStatus }) {
                     <div className={styles.slot}>
                       <span>GitHub Actions (3× daily)</span>
                       <span className={styles.slotTime}>8h</span>
-                    </div>
-                    <div className={styles.slot}>
-                      <span>WhatsApp (EtherTech)</span>
-                      <span className={styles.slotTime}>every 8h · OK + alert</span>
                     </div>
                     <div className={styles.slot}>
                       <span>{tz} times (approx.)</span>

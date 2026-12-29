@@ -1,6 +1,6 @@
 import { checkAllSites } from '@/lib/checkSites';
 // import { sendMonitorEmail } from '@/lib/email'; // disabled — WhatsApp only
-import { isWhatsAppAlertOnly, isWhatsAppConfigured, sendMonitorWhatsApp } from '@/lib/whatsapp';
+// import { isWhatsAppAlertOnly, isWhatsAppConfigured, sendMonitorWhatsApp } from '@/lib/whatsapp'; // disabled
 import { isMonitorWindow } from '@/lib/schedule';
 import { getMonitorSites } from '@/lib/sites';
 
@@ -42,14 +42,6 @@ export default async function handler(req, res) {
   }
 
   try {
-    if (!isWhatsAppConfigured()) {
-      return res.status(500).json({
-        ok: false,
-        error:
-          'WhatsApp not configured — set GREEN_API_* + WHATSAPP_GROUP_NAME (or CALLMEBOT_*) on Vercel',
-      });
-    }
-
     const sites = getMonitorSites();
     const { results, allOk, failed } = await checkAllSites(sites);
     const label = slotLabel();
@@ -58,25 +50,8 @@ export default async function handler(req, res) {
     // Email disabled — WhatsApp only
     // await sendMonitorEmail({ allOk, results, slotLabel: label });
 
-    let whatsapp = {
-      configured: true,
-      alertOnly: isWhatsAppAlertOnly(),
-      sent: false,
-    };
-    try {
-      const wa = await sendMonitorWhatsApp({
-        allOk,
-        results,
-        slotLabel: label,
-      });
-      whatsapp = { ...whatsapp, ...wa, sent: !wa.skipped };
-    } catch (waErr) {
-      console.error('WhatsApp notify failed:', waErr);
-      return res.status(500).json({
-        ok: false,
-        error: waErr.message || 'WhatsApp failed',
-      });
-    }
+    // WhatsApp disabled — re-enable by restoring the sendMonitorWhatsApp call (see src/lib/whatsapp.js)
+    const whatsapp = { configured: false, sent: false, skipped: true, reason: 'WhatsApp disabled' };
 
     return res.status(200).json({
       ok: true,
